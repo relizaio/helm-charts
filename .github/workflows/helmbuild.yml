@@ -26,7 +26,7 @@ jobs:
     steps:
       - name: RelizaHub Build And Submit Release metadata action
         uses: relizaio/rearm-helm-action@b21fb57f7ee6ffe89ad1744ee81bb33ae43b9c4e # v1.13.0
-.        with:
+        with:
           registry_username: ${{ secrets.RH_LIBRARY_HELM_LOGIN }}
           registry_password: ${{ secrets.RH_LIBRARY_HELM_PASS }}
           registry_host: ${{ secrets.HELM_OCI_REPO }}
@@ -39,6 +39,7 @@ jobs:
           limit_to_branches: main
           create_component: true
           create_component_name: 'ECR Regcred Helm'
+
   build-reliza-cd:
     permissions:
       contents: write
