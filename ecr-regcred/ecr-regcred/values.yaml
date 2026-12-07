@@ -13,4 +13,4 @@ secret_type: ecr # ecr or regular
 sealed_secrets_scope: namespace-wide # other possible values: strict, cluster-wide, see https://github.com/bitnami-labs/sealed-secrets#scopes
 # namespace_override: use to override Release Namespace
 kubectl:
-  image: registry.relizahub.com/library/kubectl:0.0.3@sha256:ea5e69d2016a8350d5342a6d29558ce8147add937251c9a475c508f6ac3d6ad5
+  image: registry.relizahub.com/library/kubectl:0.1.0@sha256:f52daa1081e76643897cddc80bc8aff0f7d1fe06c96c7e6ab1a4d9dc312eb0bb
