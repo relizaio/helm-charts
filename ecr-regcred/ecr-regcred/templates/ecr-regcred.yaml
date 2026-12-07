@@ -1,4 +1,15 @@
 {{- if and (.Values.enabled) (eq .Values.secret_type "ecr") }}
+{{- /* Region for the ECR token login: aws_region, else the region in registry_server
+       (<account>.dkr.ecr[-fips].<region>.amazonaws.com[.cn]), else us-east-1. */}}
+{{- $ecrRegion := .Values.aws_region }}
+{{- if not $ecrRegion }}
+{{- $ecrHost := "^[^.]+\\.dkr\\.ecr(-fips)?\\.([a-z0-9-]+)\\.amazonaws\\.com(\\.cn)?(/.*)?$" }}
+{{- if regexMatch $ecrHost .Values.registry_server }}
+{{- $ecrRegion = regexReplaceAll $ecrHost .Values.registry_server "${2}" }}
+{{- else }}
+{{- $ecrRegion = "us-east-1" }}
+{{- end }}
+{{- end }}
 {{- if eq .Values.create_secret_in_chart "regular"}}
 apiVersion: v1
 kind: Secret
@@ -38,6 +49,7 @@ data:
   NAMESPACE_TO_DEPLOY: {{ .Values.namespace_override | default .Release.Namespace }}
   REGISTRY_SERVER: {{ .Values.registry_server | quote }}
   EMAIL: {{ .Values.registry_email | quote }}
+  AWS_REGION: {{ $ecrRegion | quote }}
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -90,9 +102,11 @@ spec:
       initContainers:
       - name: aws-ecr-auth
         image: amazon/aws-cli
-        command: ['/bin/bash', '-c', '/usr/local/bin/aws ecr get-login-password --region us-east-1 > /apps/work-values/aws']
+        command: ['/bin/bash', '-c', '/usr/local/bin/aws ecr get-login-password --region "$AWS_REGION" > /apps/work-values/aws']
         envFrom:
         - secretRef:
+            name: reliza-ecr-regcred
+        - configMapRef:
             name: reliza-ecr-regcred
         volumeMounts:
         - mountPath: "/apps/work-values"
@@ -134,9 +148,11 @@ spec:
           initContainers:
           - name: aws-ecr-auth
             image: amazon/aws-cli
-            command: ['/bin/bash', '-c', '/usr/local/bin/aws ecr get-login-password --region us-east-1 > /apps/work-values/aws']
+            command: ['/bin/bash', '-c', '/usr/local/bin/aws ecr get-login-password --region "$AWS_REGION" > /apps/work-values/aws']
             envFrom:
             - secretRef:
+                name: reliza-ecr-regcred
+            - configMapRef:
                 name: reliza-ecr-regcred
             volumeMounts:
             - mountPath: "/apps/work-values"

@@ -18,6 +18,8 @@ This chart is built to be used stand-alone or as a dependency which creates a re
 
 When working with ECR, AWS IAM API ID and Key are used to obtain a token which in turn is used to authenticate to the ECR registry. However, the token itself is valid for only 12 hours. That becomes problematic for CD process on Kubernetes. This chart automatically resolves the registry token based on IAM credentials an does so on startup and then refreshes every 11 hours.
 
+The region of the ECR login (used by both the first run and the 11-hourly refresh) is taken from `registry_server` (`<account>.dkr.ecr.<region>.amazonaws.com`, also `.amazonaws.com.cn` and `dkr.ecr-fips`). Set `aws_region` to override it; if `registry_server` is not an ECR hostname and `aws_region` is empty, `us-east-1` is used.
+
 When working with a standard container registry, we sometimes need a way to pass registry login and token directly to the chart. If this is the case, set *secret_type* value to *regular* (it is set to *ecr* by default).
 
 Currently, this chart supports 3 modes configurable via create_secret_in_chart property in values.
