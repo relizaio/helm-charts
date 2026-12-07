@@ -20,20 +20,25 @@ jobs:
   build-ecr-regcred:
     permissions:
       contents: write
+      id-token: write
     name: Build ECR REGCRED
     runs-on: ubuntu-latest
     steps:
       - name: RelizaHub Build And Submit Release metadata action
-        uses: relizaio/reliza-helm-action@da0686fdfb9db1769693a64c5a0a68e5f54cbcab # v3.10
-        with:
+        uses: relizaio/rearm-helm-action@b21fb57f7ee6ffe89ad1744ee81bb33ae43b9c4e # v1.13.0
+.        with:
           registry_username: ${{ secrets.RH_LIBRARY_HELM_LOGIN }}
           registry_password: ${{ secrets.RH_LIBRARY_HELM_PASS }}
           registry_host: ${{ secrets.HELM_OCI_REPO }}
           helm_chart_name: ecr-regcred
-          reliza_api_id: ${{ secrets.RELIZA_ECR_REGCRED_API_ID }}
-          reliza_api_key: ${{ secrets.RELIZA_ECR_REGCRED_API_KEY }}
-          path: ecr-regcred
-          
+          rearm_api_url: https://reliza.rearmhq.com
+          rearm_auth: github-oidc
+          path: ecr-regcred/ecr-regcred
+          enable_sbom: true
+          enable_public_cosign_sigstore: true
+          limit_to_branches: main
+          create_component: true
+          create_component_name: 'ECR Regcred Helm'
   build-reliza-cd:
     permissions:
       contents: write
