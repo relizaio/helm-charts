@@ -77,20 +77,26 @@ jobs:
 
   build-common-helm:
     permissions:
+      id-token: write
       contents: write
     name: Build And Push Common Helm Chart
     runs-on: ubuntu-latest
     steps:
-      - name: RelizaHub Build And Submit Common Helm metadata action
-        uses: relizaio/reliza-helm-action@da0686fdfb9db1769693a64c5a0a68e5f54cbcab # v3.10
+      - name: ReARM Build And Submit Common Helm metadata action
+        uses: relizaio/rearm-helm-action@b21fb57f7ee6ffe89ad1744ee81bb33ae43b9c4e # v1.13.0
         with:
           registry_username: ${{ secrets.RH_LIBRARY_HELM_LOGIN }}
           registry_password: ${{ secrets.RH_LIBRARY_HELM_PASS }}
           registry_host: registry.relizahub.com/library
           helm_chart_name: reliza-common
-          reliza_api_id: ${{ secrets.RELIZA_COMMON_HELM_API_ID }}
-          reliza_api_key: ${{ secrets.RELIZA_COMMON_HELM_API_KEY }}
-          path: reliza-common
+          rearm_api_url: https://reliza.rearmhq.com
+          rearm_auth: github-oidc
+          path: reliza-common/reliza-common
+          enable_sbom: true
+          enable_public_cosign_sigstore: true
+          limit_to_branches: main
+          create_component: true
+          create_component_name: 'Reliza Common Helm'
 
   build-postgresql-helm:
     permissions:
