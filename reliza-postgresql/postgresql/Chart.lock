@@ -1,6 +1,6 @@
 dependencies:
 - name: reliza-common
   repository: oci://registry.relizahub.com/library
-  version: 0.0.3
-digest: sha256:9323570a4fd134e410b8b301bc6a25acee6914f3d92fe0f9059c1546a91c6fe7
-generated: "2025-10-25T17:07:38.765128177+05:30"
+  version: 0.1.0
+digest: sha256:3512e391f4a28b51d28dde53ce662eaaf9d51eb6fe595242a67205e8d14122d2
+generated: "2026-12-23T19:46:01.324097453Z"
