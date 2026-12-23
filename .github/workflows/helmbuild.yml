@@ -100,20 +100,27 @@ jobs:
 
   build-postgresql-helm:
     permissions:
+      id-token: write
       contents: write
     name: Build And Push Reliza Postgresql Helm Chart
     runs-on: ubuntu-latest
     steps:
-      - name: RelizaHub Build And Submit Reliza Postgresql Helm metadata action
-        uses: relizaio/reliza-helm-action@da0686fdfb9db1769693a64c5a0a68e5f54cbcab # v3.10
+      - name: ReARM Build And Submit Reliza Postgresql Helm metadata action
+        uses: relizaio/rearm-helm-action@b21fb57f7ee6ffe89ad1744ee81bb33ae43b9c4e # v1.13.0
         with:
           registry_username: ${{ secrets.RH_LIBRARY_HELM_LOGIN }}
           registry_password: ${{ secrets.RH_LIBRARY_HELM_PASS }}
           registry_host: registry.relizahub.com/library
           helm_chart_name: postgresql
-          reliza_api_id: ${{ secrets.RELIZA_POSTGRESQL_HELM_API_ID }}
-          reliza_api_key: ${{ secrets.RELIZA_POSTGRESQL_HELM_API_KEY }}
-          path: reliza-postgresql
+          rearm_api_url: https://reliza.rearmhq.com
+          rearm_auth: github-oidc
+          path: reliza-postgresql/postgresql
+          enable_sbom: true
+          enable_public_cosign_sigstore: true
+          limit_to_branches: main
+          create_component: true
+          create_component_name: 'Reliza PostgreSQL Helm'
+
 
   build-sealed-secrets:
     permissions:
