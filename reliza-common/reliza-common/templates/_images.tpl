@@ -7,6 +7,7 @@ SPDX-License-Identifier: MIT
 {{/*
 Return the proper image name.
 If image tag and digest are not defined, termination fallbacks to chart appVersion.
+If both are defined, the reference keeps both (repository:tag@digest): the digest decides which image is pulled, the tag says which version it is.
 {{ include "common.images.image" ( dict "imageRoot" .Values.path.to.the.image "global" .Values.global "chart" .Chart ) }}
 */}}
 {{- define "common.images.image" -}}
@@ -21,8 +22,12 @@ If image tag and digest are not defined, termination fallbacks to chart appVersi
   {{- end -}}
 {{- end -}}
 {{- if .imageRoot.digest }}
-    {{- $separator = "@" -}}
-    {{- $termination = .imageRoot.digest | toString -}}
+    {{- if .imageRoot.tag }}
+        {{- $termination = printf "%s@%s" (.imageRoot.tag | toString) (.imageRoot.digest | toString) -}}
+    {{- else -}}
+        {{- $separator = "@" -}}
+        {{- $termination = .imageRoot.digest | toString -}}
+    {{- end -}}
 {{- end -}}
 {{- if $registryName }}
     {{- printf "%s/%s%s%s" $registryName $repositoryName $separator $termination -}}
