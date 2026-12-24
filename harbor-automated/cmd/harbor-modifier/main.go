@@ -15,7 +15,7 @@ import (
 )
 
 const (
-	defaultVersion = "1.18.0"
+	defaultVersion = "1.19.5"
 	defaultRepo    = "harbor"
 	chartName      = "harbor"
 )

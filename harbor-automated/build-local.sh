@@ -4,14 +4,14 @@
 # Run this BEFORE committing changes to generate the harbor-helm/ directory
 #
 # Usage:
-#   ./build-local.sh                    # Build with default version (1.18.0)
-#   ./build-local.sh 1.19.0             # Build with specific Harbor version
-#   ./build-local.sh 1.19.0 2           # Build with version and iteration
+#   ./build-local.sh                    # Build with default version (1.19.5)
+#   ./build-local.sh 1.20.0             # Build with specific Harbor version
+#   ./build-local.sh 1.20.0 2           # Build with version and iteration
 #
 
 set -e
 
-HARBOR_VERSION="${1:-1.18.0}"
+HARBOR_VERSION="${1:-1.19.5}"
 RELIZA_ITERATION="${2:-1}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 

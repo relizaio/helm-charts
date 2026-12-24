@@ -2,7 +2,7 @@
 
 Automated Harbor Helm chart customization with Reliza CI/CD integration.
 
-**Harbor:** 1.18.0 (v2.14.0) | **Go:** 1.25.3
+**Harbor:** 1.19.5 (v2.15.5) | **Go:** 1.25.3
 
 ## Quick Start
 
@@ -11,7 +11,7 @@ Automated Harbor Helm chart customization with Reliza CI/CD integration.
 ./build-local.sh
 
 # Or with specific version
-./build-local.sh 1.19.0
+./build-local.sh 1.20.0
 
 # Then commit and push
 git add harbor-helm/
@@ -26,14 +26,14 @@ git push
 ### Using the build script (recommended)
 
 ```bash
-# Default build (Harbor 1.18.0, iteration 1)
+# Default build (Harbor 1.19.5, iteration 1)
 ./build-local.sh
 
 # Specific Harbor version
-./build-local.sh 1.19.0
+./build-local.sh 1.20.0
 
 # Specific version and iteration
-./build-local.sh 1.19.0 2
+./build-local.sh 1.20.0 2
 ```
 
 ### Using Make
@@ -115,13 +115,29 @@ git push
 ```bash
 # 1. Clean and rebuild with new version
 make clean
-./build-local.sh 1.19.0
+./build-local.sh 1.20.0
 
 # 2. Commit
 git add harbor-helm/
-git commit -m "chore: upgrade Harbor to 1.19.0"
+git commit -m "chore: upgrade Harbor to 1.20.0"
 git push
 ```
+
+## Upgrading an existing install from Harbor 2.14 to 2.15
+
+- The internal cache image changes from `goharbor/redis-photon` to `goharbor/valkey-photon`. Pin the new image if you pin images by digest. The volume and its data are kept.
+- Harbor migrates its database when the new core pod starts, and there is no way back without a backup. Take one first:
+  `pg_dump -U postgres -Fc registry`. Registry files are not changed by the upgrade.
+- Expect a short interruption while the database, cache and core pods restart.
+
+`helm rollback` alone does not work: the old core cannot use the migrated database, and Redis 7 cannot read the file that Valkey saved. To go back:
+
+1. Run `helm rollback`, then scale `core` and `jobservice` to 0.
+2. Drop and recreate the `registry` database, and restore the dump with `pg_restore`.
+3. Scale the `redis` StatefulSet to 0, move `dump.rdb` away on its volume, and scale it back to 1. Harbor registers its schedules again from the database.
+4. Scale `core` and `jobservice` back to 1.
+
+Images pushed after the backup are not in the restored database and need to be pushed again.
 
 ## Documentation
 

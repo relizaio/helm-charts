@@ -24,17 +24,17 @@ backup:
         secretAccessKey: ""
     schedule: '*/30 * * * *'
     skopeo:
-        enabled: false
-        schedule: "*/30 * * * *"
-        bucket: none
-        prefix: skopeo
         aws_region: ca-central-1
-        image: registry.relizahub.com/library/skopeo-backuper
-        existingSecret: "aws-backups"
+        bucket: none
+        enabled: false
+        existingEncryptionSecret: backup-encryption
+        existingEncryptionSecretKey: encryption-password
+        existingSecret: aws-backups
         existingSecretAccessKeyId: aws-access-key-id
         existingSecretAccessKeySecret: aws-secret-access-key
-        existingEncryptionSecret: "backup-encryption"
-        existingEncryptionSecretKey: encryption-password
+        image: registry.relizahub.com/library/skopeo-backuper
+        prefix: skopeo
+        schedule: '*/30 * * * *'
     successfulJobsHistoryLimit: 3
     suspend: false
     tolerations: []
@@ -64,14 +64,29 @@ core:
         auditLogsCompliant: false
         deleteUser: false
     image:
-        repository: goharbor/harbor-core
-        tag: v2.14.0
+        repository: docker.io/goharbor/harbor-core
+        tag: v2.15.5
     initContainers: []
+    livenessProbe:
+        failureThreshold: 2
+        initialDelaySeconds: 0
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
     nodeSelector: {}
     podAnnotations: {}
+    podDisruptionBudget:
+        enabled: false
+        minAvailable: 1
     podLabels: {}
     priorityClassName: null
     quotaUpdateProvider: db
+    readinessProbe:
+        failureThreshold: 2
+        initialDelaySeconds: 0
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
     replicas: 1
     revisionHistoryLimit: 10
     secret: ""
@@ -80,7 +95,11 @@ core:
     serviceAnnotations: {}
     startupProbe:
         enabled: true
+        failureThreshold: 360
         initialDelaySeconds: 10
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
     tokenCert: ""
     tokenKey: ""
     tolerations: []
@@ -111,12 +130,27 @@ exporter:
     cacheDuration: 23
     extraEnvVars: []
     image:
-        repository: goharbor/harbor-exporter
-        tag: v2.14.0
+        repository: docker.io/goharbor/harbor-exporter
+        tag: v2.15.5
+    livenessProbe:
+        failureThreshold: 3
+        initialDelaySeconds: 300
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
     nodeSelector: {}
     podAnnotations: {}
+    podDisruptionBudget:
+        enabled: false
+        minAvailable: 1
     podLabels: {}
     priorityClassName: null
+    readinessProbe:
+        failureThreshold: 3
+        initialDelaySeconds: 30
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
     replicas: 1
     revisionHistoryLimit: 10
     serviceAccountName: ""
@@ -167,7 +201,7 @@ expose:
         annotations: {}
         hosts: []
         labels: {}
-        parentRefs: {}
+        parentRefs: []
     tls:
         auto:
             commonName: ""
@@ -255,11 +289,17 @@ jobservice:
     existingSecretKey: JOBSERVICE_SECRET
     extraEnvVars: []
     image:
-        repository: goharbor/harbor-jobservice
-        tag: v2.14.0
+        repository: docker.io/goharbor/harbor-jobservice
+        tag: v2.15.5
     initContainers: []
     jobLoggers:
         - file
+    livenessProbe:
+        failureThreshold: 3
+        initialDelaySeconds: 300
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
     loggerSweeperDuration: 14
     maxJobWorkers: 10
     nodeSelector: {}
@@ -267,11 +307,21 @@ jobservice:
         webhook_job_http_client_timeout: 3
         webhook_job_max_retry: 3
     podAnnotations: {}
+    podDisruptionBudget:
+        enabled: false
+        minAvailable: 1
     podLabels: {}
     priorityClassName: null
+    readinessProbe:
+        failureThreshold: 3
+        initialDelaySeconds: 20
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
     reaper:
         max_dangling_hours: 168
         max_update_hours: 24
+    registryHttpClientTimeout: 30
     replicas: 1
     revisionHistoryLimit: 10
     secret: ""
@@ -307,12 +357,27 @@ nginx:
     automountServiceAccountToken: false
     extraEnvVars: []
     image:
-        repository: goharbor/nginx-photon
-        tag: v2.14.0
+        repository: docker.io/goharbor/nginx-photon
+        tag: v2.15.5
+    livenessProbe:
+        failureThreshold: 3
+        initialDelaySeconds: 300
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
     nodeSelector: {}
     podAnnotations: {}
+    podDisruptionBudget:
+        enabled: false
+        minAvailable: 1
     podLabels: {}
     priorityClassName: null
+    readinessProbe:
+        failureThreshold: 3
+        initialDelaySeconds: 1
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
     replicas: 1
     revisionHistoryLimit: 10
     serviceAccountName: ""
@@ -393,19 +458,50 @@ portal:
     automountServiceAccountToken: false
     extraEnvVars: []
     image:
-        repository: goharbor/harbor-portal
-        tag: v2.14.0
+        repository: docker.io/goharbor/harbor-portal
+        tag: v2.15.5
     initContainers: []
+    livenessProbe:
+        failureThreshold: 3
+        initialDelaySeconds: 300
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
     nodeSelector: {}
     podAnnotations: {}
+    podDisruptionBudget:
+        enabled: false
+        minAvailable: 1
     podLabels: {}
     priorityClassName: null
+    readinessProbe:
+        failureThreshold: 3
+        initialDelaySeconds: 1
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
     replicas: 1
     revisionHistoryLimit: 10
     serviceAccountName: ""
     serviceAnnotations: {}
     tolerations: []
     topologySpreadConstraints: []
+postgresql:
+    auth:
+        database: registry
+        existingSecret: ""
+        password: changeit
+        secretKeys:
+            adminPasswordKey: postgres-password
+            userPasswordKey: password
+        username: harbor
+    enabled: true
+    metrics:
+        enabled: false
+    primary:
+        persistence:
+            enabled: true
+            size: 8Gi
 proxy:
     components:
         - core
@@ -432,12 +528,24 @@ redis:
         automountServiceAccountToken: false
         extraEnvVars: []
         image:
-            repository: goharbor/redis-photon
-            tag: v2.14.0
+            repository: docker.io/goharbor/valkey-photon
+            tag: v2.15.5
         initContainers: []
         jobserviceDatabaseIndex: "1"
+        livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 300
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
         nodeSelector: {}
         priorityClassName: null
+        readinessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 1
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
         registryDatabaseIndex: "2"
         serviceAccountName: ""
         tolerations: []
@@ -451,8 +559,20 @@ registry:
     controller:
         extraEnvVars: []
         image:
-            repository: goharbor/harbor-registryctl
-            tag: v2.14.0
+            repository: docker.io/goharbor/harbor-registryctl
+            tag: v2.15.5
+        livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 300
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+        readinessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 1
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
     credentials:
         existingSecret: ""
         htpasswdString: ""
@@ -472,13 +592,28 @@ registry:
         type: cloudFront
     nodeSelector: {}
     podAnnotations: {}
+    podDisruptionBudget:
+        enabled: false
+        minAvailable: 1
     podLabels: {}
     priorityClassName: null
     registry:
         extraEnvVars: []
         image:
-            repository: goharbor/registry-photon
-            tag: v2.14.0
+            repository: docker.io/goharbor/registry-photon
+            tag: v2.15.5
+        livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 300
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+        readinessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 1
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
     relativeurls: false
     replicas: 1
     revisionHistoryLimit: 10
@@ -491,22 +626,6 @@ registry:
         dryrun: false
         enabled: true
         interval: 24h
-postgresql:
-    auth:
-        database: registry
-        existingSecret: ""
-        password: changeit
-        secretKeys:
-            adminPasswordKey: postgres-password
-            userPasswordKey: password
-        username: harbor
-    enabled: true
-    metrics:
-        enabled: false
-    primary:
-        persistence:
-            enabled: true
-            size: 8Gi
 secretKey: not-a-secure-key
 trace:
     enabled: false
@@ -532,18 +651,33 @@ trivy:
     gitHubToken: ""
     ignoreUnfixed: false
     image:
-        repository: goharbor/trivy-adapter-photon
-        tag: v2.14.0
+        repository: docker.io/goharbor/trivy-adapter-photon
+        tag: v2.15.5
     initContainers: []
     insecure: false
     javaDBRepository:
         - mirror.gcr.io/aquasec/trivy-java-db
         - ghcr.io/aquasecurity/trivy-java-db
+    livenessProbe:
+        failureThreshold: 10
+        initialDelaySeconds: 5
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
     nodeSelector: {}
     offlineScan: false
     podAnnotations: {}
+    podDisruptionBudget:
+        enabled: false
+        minAvailable: 1
     podLabels: {}
     priorityClassName: null
+    readinessProbe:
+        failureThreshold: 3
+        initialDelaySeconds: 5
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
     replicas: 1
     resources:
         limits:

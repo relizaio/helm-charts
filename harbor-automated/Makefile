@@ -10,7 +10,7 @@ BINARY_NAME=harbor-modifier
 BINARY_PATH=bin/$(BINARY_NAME)
 
 # Harbor parameters
-HARBOR_VERSION?=1.18.0
+HARBOR_VERSION?=1.19.5
 NAMESPACE?=harbor
 
 all: build
