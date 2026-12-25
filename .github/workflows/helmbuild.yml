@@ -147,7 +147,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: RelizaHub Build And Submit Verdaccio Helm metadata action
-        uses: relizaio/rearm-helm-action@a9984fe2e241a8e5838be5415f58936dc92c2421 # v1.7.0
+        uses: relizaio/rearm-helm-action@b21fb57f7ee6ffe89ad1744ee81bb33ae43b9c4e # v1.13.0
         with:
           registry_username: ${{ secrets.RH_LIBRARY_HELM_LOGIN }}
           registry_password: ${{ secrets.RH_LIBRARY_HELM_PASS }}
@@ -168,7 +168,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Build And Submit Harbor Helm metadata action to ReARM
-        uses: relizaio/rearm-helm-action@a9984fe2e241a8e5838be5415f58936dc92c2421 # v1.7.0
+        uses: relizaio/rearm-helm-action@b21fb57f7ee6ffe89ad1744ee81bb33ae43b9c4e # v1.13.0
         with:
           registry_username: ${{ secrets.RH_LIBRARY_HELM_LOGIN }}
           registry_password: ${{ secrets.RH_LIBRARY_HELM_PASS }}
@@ -188,7 +188,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Build And Submit Wordpress Helm to ReARM
-        uses: relizaio/rearm-helm-action@a9984fe2e241a8e5838be5415f58936dc92c2421 # v1.7.0
+        uses: relizaio/rearm-helm-action@b21fb57f7ee6ffe89ad1744ee81bb33ae43b9c4e # v1.13.0
         with:
           registry_username: ${{ secrets.RH_LIBRARY_HELM_LOGIN }}
           registry_password: ${{ secrets.RH_LIBRARY_HELM_PASS }}
