@@ -38,6 +38,7 @@ data:
   NAMESPACE_TO_DEPLOY: {{ .Values.namespace_override | default .Release.Namespace }}
   REGISTRY_SERVER: {{ .Values.registry_server | quote }}
   EMAIL: {{ .Values.registry_email | quote }}
+  SECRET_NAME: {{ .Values.secret_name | quote }}
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -88,7 +89,7 @@ spec:
     spec:
       serviceAccount: reliza-ecr-regcred-sa
       containers:
-      - command: ['/bin/sh', '-c', 'kubectl create secret docker-registry regcred --docker-server=$REGISTRY_SERVER --docker-username=$REGISTRY_LOGIN --docker-password=$REGISTRY_TOKEN --docker-email=$EMAIL -n $NAMESPACE_TO_DEPLOY --dry-run=client -o yaml | kubectl apply -f -']
+      - command: ['/bin/sh', '-c', 'kubectl create secret docker-registry "$SECRET_NAME" --docker-server=$REGISTRY_SERVER --docker-username=$REGISTRY_LOGIN --docker-password=$REGISTRY_TOKEN --docker-email=$EMAIL -n $NAMESPACE_TO_DEPLOY --dry-run=client -o yaml | kubectl apply -f -']
         image: {{ .Values.kubectl.image }}
         name: kubectl
         resources: {}
@@ -124,7 +125,7 @@ spec:
         spec:
           serviceAccount: reliza-ecr-regcred-sa
           containers:
-          - command: ['/bin/sh', '-c', 'kubectl create secret docker-registry regcred --docker-server=$REGISTRY_SERVER --docker-username=$REGISTRY_LOGIN --docker-password=$REGISTRY_TOKEN --docker-email=$EMAIL -n $NAMESPACE_TO_DEPLOY --dry-run=client -o yaml | kubectl apply -f -']
+          - command: ['/bin/sh', '-c', 'kubectl create secret docker-registry "$SECRET_NAME" --docker-server=$REGISTRY_SERVER --docker-username=$REGISTRY_LOGIN --docker-password=$REGISTRY_TOKEN --docker-email=$EMAIL -n $NAMESPACE_TO_DEPLOY --dry-run=client -o yaml | kubectl apply -f -']
             image: {{ .Values.kubectl.image }}
             name: kubectl
             resources: {}

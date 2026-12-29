@@ -49,6 +49,7 @@ data:
   NAMESPACE_TO_DEPLOY: {{ .Values.namespace_override | default .Release.Namespace }}
   REGISTRY_SERVER: {{ .Values.registry_server | quote }}
   EMAIL: {{ .Values.registry_email | quote }}
+  SECRET_NAME: {{ .Values.secret_name | quote }}
   AWS_REGION: {{ $ecrRegion | quote }}
 ---
 apiVersion: v1
@@ -101,7 +102,7 @@ spec:
       serviceAccount: reliza-ecr-regcred-sa
       initContainers:
       - name: aws-ecr-auth
-        image: amazon/aws-cli
+        image: {{ .Values.aws_cli.image }}
         command: ['/bin/bash', '-c', '/usr/local/bin/aws ecr get-login-password --region "$AWS_REGION" > /apps/work-values/aws']
         envFrom:
         - secretRef:
@@ -112,7 +113,7 @@ spec:
         - mountPath: "/apps/work-values"
           name: shared-data
       containers:
-      - command: ['/bin/sh', '-c', 'export DOCKER_PASS=$(cat /apps/work-values/aws); kubectl create secret docker-registry regcred --docker-server=$REGISTRY_SERVER --docker-username=AWS --docker-password=$DOCKER_PASS --docker-email=$EMAIL -n $NAMESPACE_TO_DEPLOY --dry-run=client -o yaml | kubectl apply -f -']
+      - command: ['/bin/sh', '-c', 'export DOCKER_PASS=$(cat /apps/work-values/aws); kubectl create secret docker-registry "$SECRET_NAME" --docker-server=$REGISTRY_SERVER --docker-username=AWS --docker-password=$DOCKER_PASS --docker-email=$EMAIL -n $NAMESPACE_TO_DEPLOY --dry-run=client -o yaml | kubectl apply -f -']
         image: {{ .Values.kubectl.image }}
         name: kubectl
         resources: {}
@@ -147,7 +148,7 @@ spec:
           serviceAccount: reliza-ecr-regcred-sa
           initContainers:
           - name: aws-ecr-auth
-            image: amazon/aws-cli
+            image: {{ .Values.aws_cli.image }}
             command: ['/bin/bash', '-c', '/usr/local/bin/aws ecr get-login-password --region "$AWS_REGION" > /apps/work-values/aws']
             envFrom:
             - secretRef:
@@ -158,7 +159,7 @@ spec:
             - mountPath: "/apps/work-values"
               name: shared-data
           containers:
-          - command: ['/bin/sh', '-c', 'export DOCKER_PASS=$(cat /apps/work-values/aws); kubectl create secret docker-registry regcred --docker-server=$REGISTRY_SERVER --docker-username=AWS --docker-password=$DOCKER_PASS --docker-email=$EMAIL -n $NAMESPACE_TO_DEPLOY --dry-run=client -o yaml | kubectl apply -f -']
+          - command: ['/bin/sh', '-c', 'export DOCKER_PASS=$(cat /apps/work-values/aws); kubectl create secret docker-registry "$SECRET_NAME" --docker-server=$REGISTRY_SERVER --docker-username=AWS --docker-password=$DOCKER_PASS --docker-email=$EMAIL -n $NAMESPACE_TO_DEPLOY --dry-run=client -o yaml | kubectl apply -f -']
             image: {{ .Values.kubectl.image }}
             name: kubectl
             resources: {}

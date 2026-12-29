@@ -20,6 +20,10 @@ When working with ECR, AWS IAM API ID and Key are used to obtain a token which i
 
 The region of the ECR login (used by both the first run and the 11-hourly refresh) is taken from `registry_server` (`<account>.dkr.ecr.<region>.amazonaws.com`, also `.amazonaws.com.cn` and `dkr.ecr-fips`). Set `aws_region` to override it; if `registry_server` is not an ECR hostname and `aws_region` is empty, `us-east-1` is used.
 
+The image pull secret is named `regcred`; set `secret_name` to use another name.
+
+Both images can be replaced, for example with copies in your own registry: `aws_cli.image` (gets the ECR token, *ecr* type only) and `kubectl.image` (creates the secret). Both are pinned by digest by default.
+
 When working with a standard container registry, we sometimes need a way to pass registry login and token directly to the chart. If this is the case, set *secret_type* value to *regular* (it is set to *ecr* by default).
 
 Currently, this chart supports 3 modes configurable via create_secret_in_chart property in values.
